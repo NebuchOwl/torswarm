@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 TORSWARM_PROXY = os.getenv("TORSWARM_PROXY") or os.getenv("MULTITOR_PROXY", "http://127.0.0.1:16379")
+MULTITOR_PROXY = TORSWARM_PROXY
 TORSWARM_RENEW_URL = os.getenv("TORSWARM_RENEW_URL") or os.getenv("MULTITOR_RENEW_URL", "http://127.0.0.1:16379/newid")
 TOR_RENEWAL_COOLDOWN = float(os.getenv("TOR_RENEWAL_COOLDOWN", "5.0"))
 
