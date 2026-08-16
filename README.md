@@ -2,7 +2,7 @@
   <img src="assets/torswarm-logo.svg" alt="TorSwarm Logo" width="850"/>
 </p>
 
-# 🐝 TorSwarm — Enterprise Tor Proxy Pool Mesh & Stealth Anti-Bot Engine
+# 🐝 TorSwarm — Tor Proxy Pool Mesh & Stealth Anti-Bot Engine
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-emerald.svg)](https://www.python.org/)
@@ -10,7 +10,7 @@
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://www.docker.com/)
 [![Scrapling Core](https://img.shields.io/badge/Scrapling-Engine-f59e0b.svg)](https://github.com/D4Vinci/Scrapling)
 
-> **TorSwarm** is an enterprise-grade, high-availability Tor proxy pool orchestration engine and real-time dashboard. It dynamically manages multiple isolated Tor SOCKS5 instances behind an HAProxy load balancer, automatically rotating IP identities, evading anti-bot defenses (Cloudflare/Akamai), and scaling the node pool dynamically based on network latency and traffic load.
+> **TorSwarm** is an high-availability Tor proxy pool orchestration engine and real-time dashboard. It dynamically manages multiple isolated Tor SOCKS5 instances behind an HAProxy load balancer, automatically rotating IP identities, evading anti-bot defenses (Cloudflare/Akamai), and scaling the node pool dynamically based on network latency and traffic load.
 
 ---
 
