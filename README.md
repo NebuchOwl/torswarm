@@ -2,7 +2,7 @@
   <img src="assets/torswarm-logo.svg" alt="TorSwarm Logo" width="850"/>
 </p>
 
-# 🐝 TorSwarm — Enterprise Tor Proxy Pool Mesh & Stealth Anti-Bot Engine `v3.0.0`
+# 🐝 TorSwarm — Enterprise Tor Proxy Pool Mesh & Stealth Anti-Bot Engine
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-emerald.svg)](https://www.python.org/)
