@@ -1,0 +1,59 @@
+services:
+  torswarm:
+    image: evait/multitor:latest
+    container_name: torswarm_standalone
+    environment:
+      - TOR_INSTANCES=5
+      - HA_PROXY_PORT=16379
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    ports:
+      - "16379:16379"
+      - "16380:16380"
+    command: bash -c "multitor --init $${TOR_INSTANCES:-5} --user root --socks-port 9000 --control-port 9900 --proxy privoxy --haproxy && tail -f /dev/null"
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: torswarm_dashboard
+    environment:
+      - TORSWARM_PROXY=http://torswarm:16379
+      - TORSWARM_RENEW_URL=http://torswarm:16379/newid
+      - MULTITOR_PROXY=http://torswarm:16379
+      - MULTITOR_RENEW_URL=http://torswarm:16379/newid
+      - HEALTH_CHECK_INTERVAL=30
+      # Enhancement B — Auto-rotation policies (0 = disabled)
+      - AUTO_ROTATE_INTERVAL_SEC=300   # rotate every 5 minutes
+      - AUTO_ROTATE_LATENCY_MS=5000    # rotate if latency > 5s
+      - AUTO_ROTATE_FAIL_COUNT=3       # rotate after 3 consecutive failures
+      - DASHBOARD_API_KEY=
+      # Enhancement C — SQLite path (persisted via volume)
+      - DB_PATH=/app/data/torswarm.db
+      # Enhancement F — Dynamic Scaling
+      - TOR_INSTANCES=5                # initial Tor instance count
+      - TOR_MIN_INSTANCES=2            # minimum allowed instances
+      - TOR_MAX_INSTANCES=10           # maximum allowed instances (10x ~80MB each ≈ 800MB)
+      - AUTOSCALE_ENABLED=true         # enable auto-scaling
+      - AUTOSCALE_UP_LATENCY=4000      # scale up  if latency > 4000ms
+      - AUTOSCALE_DOWN_LATENCY=800     # scale down if latency < 800ms
+      - AUTOSCALE_COOLDOWN_SEC=120     # cooldown between scale events (seconds)
+      - AUTOSCALE_HIGH_COUNT=3         # consecutive high-latency checks before scaling
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      - tor_data:/app/data
+      - ./assets:/app/assets:ro
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker socket for exec
+      - /usr/bin/docker:/usr/bin/docker:ro          # Docker CLI binary (read-only)
+    ports:
+      - "8000:8000"
+    depends_on:
+      - torswarm
+    restart: unless-stopped
+
+volumes:
+  tor_data:

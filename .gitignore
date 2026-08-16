@@ -1,0 +1,33 @@
+# Multi-Tor GitIgnore Policy
+
+# User specified excluded directories
+tests/
+downloads/
+docs/
+.agent/
+
+# Environment and AI metadata
+.env
+.env.local
+.gemini/
+
+# Python & Virtual Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.ruff_cache/
+.pytest_cache/
+.coverage
+
+# Logs and runtime artifacts
+*.log
+*.tmp
+*.pid
+*.db
+data/
+.DS_Store
+
