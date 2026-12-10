@@ -1,0 +1,38 @@
+# Tek PC / Docker Desktop için bağımsız havuz (panelsiz). Kovan PC kurulumunda kullanılan ayarların aynısı.
+#   docker compose -f compose/docker-compose.desktop.yml up -d
+#   python tools/tor-pool-check.py --container torswarm-desktop-torswarm-1
+#
+# İstemci konteynerleri `tor_clients` ağına bağlanır ve `http://torswarm:16379` (HTTP) veya
+# `socks5h://torswarm:9000..9004` kullanır. İstemci ağı internal olduğundan istemciler Tor dışına çıkamaz.
+name: torswarm-desktop
+
+services:
+  torswarm:
+    # 2026-11-21'de incelenen evait/multitor sürümü. Güncellemek: yeni digest'i çek, REVIEW.md'yi yenile.
+    image: evait/multitor@sha256:b00ff9a8c3381c4d55482f8d3bbf51bddf743e49fddc09991d31f4cf323e5521
+    dns: [127.0.0.1]           # Tor dizin otoritelerine IP ile bağlanır; dış DNS gerekmez
+    environment:
+      TOR_INSTANCES: "5"
+    networks:
+      tor_clients: { aliases: [torswarm] }
+      tor_out: { gw_priority: 1 }
+    mem_limit: 1g
+    pids_limit: 512
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 20 --proxy http://127.0.0.1:16379 https://check.torproject.org/api/ip | grep -q '\"IsTor\":true'"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+networks:
+  tor_clients:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  tor_out:
+    enable_ipv6: false
