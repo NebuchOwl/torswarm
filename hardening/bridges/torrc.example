@@ -1,0 +1,15 @@
+SocksPort 127.0.0.1:9050
+DataDirectory /var/lib/tor
+Log notice stdout
+UseBridges 1
+
+# --- obfs4: https://bridges.torproject.org adresinden aldığın satırları buraya yapıştır ---
+ClientTransportPlugin obfs4 exec /usr/bin/obfs4proxy
+# Bridge obfs4 <IP:PORT> <FINGERPRINT> cert=<...> iat-mode=0
+
+# --- ya da Snowflake ---
+# Güncel "Bridge snowflake …" satırını Tor Browser'ın torrc-defaults dosyasından ya da
+# https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake belgesinden kopyala
+# (satır zamanla değişir; buraya eski bir satır yazılmadı). Sonra:
+# ClientTransportPlugin snowflake exec /usr/bin/snowflake-client
+# Bridge snowflake ...

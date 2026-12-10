@@ -1,0 +1,56 @@
+# torswarm güvenlik katmanı (sunucu/VM). Upstream docker-compose.yml'nin ÜSTÜNE uygulanır:
+#   docker compose --env-file .env -f docker-compose.yml -f <kit>/compose/docker-compose.hardened.yml up -d
+# install.sh bunu yapar. Gerekçeler: REVIEW.md, değişiklik önerileri: PATCHES.md.
+#
+# - Hiçbir port yayınlanmaz (16379/16380/8000 yalnızca iç ağlarda).
+# - Havuz iki ağda: tor_out (internete çıkış) + tor_clients (istemciler buradan ulaşır, internal).
+# - Panel varsayılan KAPALI; açılırsa anahtarlı, otomatik ölçekleme ve kimlik döndürme kapalı.
+services:
+  torswarm:
+    # install.sh, çekilen imajın digest'ini TORSWARM_POOL_IMAGE olarak .env'e yazar (latest kullanılmaz).
+    image: ${TORSWARM_POOL_IMAGE:?install.sh ile digest sabitlenmeli}
+    ports: !reset []
+    networks:
+      tor_out: {}
+      tor_clients:
+        aliases: [torswarm]
+    environment:
+      - TOR_INSTANCES=${TOR_INSTANCES:-5}
+      - HA_PROXY_PORT=16379
+    mem_limit: 1g
+    pids_limit: 512
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  dashboard:
+    ports: !reset []
+    networks:
+      tor_admin:
+        aliases: [torswarm_dashboard]
+      tor_out: {}
+    environment:
+      - DASHBOARD_API_KEY=${DASHBOARD_API_KEY:?DASHBOARD_API_KEY zorunlu}
+      - AUTO_ROTATE_INTERVAL_SEC=0
+      - AUTO_ROTATE_LATENCY_MS=0
+      - AUTO_ROTATE_FAIL_COUNT=0
+      - AUTOSCALE_ENABLED=false
+      - TOR_INSTANCES=${TOR_INSTANCES:-5}
+      - TOR_MIN_INSTANCES=${TOR_INSTANCES:-5}
+      - TOR_MAX_INSTANCES=${TOR_INSTANCES:-5}
+    profiles: ["dashboard"]   # varsayılan KAPALI; açmak için: --profile dashboard
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  tor_out:
+    name: tor_out
+  tor_clients:
+    name: ${TORSWARM_CLIENT_NETWORK:-tor_clients}
+    internal: true            # istemciler (ör. ağ geçidi) yalnızca bu ağdan, internete doğrudan çıkamaz
+  tor_admin:
+    name: tor_admin
+    internal: true
